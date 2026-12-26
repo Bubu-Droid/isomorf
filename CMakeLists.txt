@@ -5,6 +5,8 @@ project(isomorf
   LANGUAGES CXX
 )
 
+option(ISOMORF_BUILD_TESTS "Build isomorf's tests" ${PROJECT_IS_TOP_LEVEL})
+
 find_package(qpdf REQUIRED)
 
 add_library(isomorf)
@@ -27,13 +29,14 @@ target_compile_features(isomorf PUBLIC cxx_std_23)
 target_link_libraries(isomorf PRIVATE qpdf::libqpdf)
 
 if(
-(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC") OR
-(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+  (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC") OR
+  (CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
 )
   target_compile_options(isomorf PRIVATE /W4)
 
-elseif((CMAKE_CXX_COMPILER_ID STREQUAL "GNU") OR
-(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+elseif(
+  (CMAKE_CXX_COMPILER_ID STREQUAL "GNU") OR
+  (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 )
   target_compile_options(isomorf
     PRIVATE
@@ -44,4 +47,9 @@ elseif((CMAKE_CXX_COMPILER_ID STREQUAL "GNU") OR
       -Wconversion
   )
 
+endif()
+
+if(ISOMORF_BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(tests)
 endif()
