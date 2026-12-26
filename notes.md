@@ -5,7 +5,7 @@
 the coordinate space is determined by three parameters:
 
 - the location of the origin
-- the orientation of the x and y axes
+- the orientation of the $x$ and $y$ axes
 - the lengths of of the units along each axis
 
 the device space is the coordinate system of that particular
@@ -16,7 +16,7 @@ this is the reason we define a universal space called the user
 space which any device can use to map the pdf into its own
 device space before performing operations like printing, editing,
 etc. the lengths of units along the axes is set by **UserUnit**.
-by default, it is set to 1/72 of an inch (a point). this coordinate
+by default, it is set to $1/72$ of an inch (a point). this coordinate
 system is called the default user space.
 
 conceptually, the user space is an infinite plane. we clip a part of
@@ -35,14 +35,19 @@ cannot be changed),
 _form space_
 (uses _form matrix_ to map the form space to the user space), etc.
 
-the transformation matrices look like \[a b c d e f\]
+the transformation matrices look like
+$\begin{bmatrix}a & b & c & d & e & f\end{bmatrix}$
 (basically a flattened version of the homography matrix for affine
 transformations).
 
-- translation is specified as \[1 0 0 1 t_x t_y\]
-- scaling is specified as \[s_x 0 0 s_y 0 0\]
-- rotations are specified as \[cos(t) sin(t) -sin(t) cos(t) 0 0\]
-- skewing is specified as \[1 tan(a) tan(b) 1 0 0\]
+- translation is specified as
+  $\begin{bmatrix}1 & 0 & 0 & 1 & t_x & t_y\end{bmatrix}$
+- scaling is specified as
+  $\begin{bmatrix}s_x & 0 & 0 & s_y & 0 & 0\end{bmatrix}$
+- rotations are specified as
+  $\begin{bmatrix}\cos(t) & \sin(t) & -\sin(t) & \cos(t) & 0 & 0\end{bmatrix}$
+- skewing is specified as
+  $\begin{bmatrix}1 & \tan(a) & \tan(b) & 1 & 0 & 0\end{bmatrix}$
 
 the order in which these transformations are applied is very
 important (recall, matrix multiplication is not commutative).
@@ -57,25 +62,32 @@ transformations should generally be done in the following order:
 > we apply transformations on the coordinate system, not graphics
 > objects.
 
-the point system is of the form \[x y 1\],
+the point system is of the form $\begin{pmatrix}x & y & 1\end{pmatrix}$,
 basically the transposed version of coordinates in
 real projective plane which is a bit weird lol. even the
 transformation matrix is a transpose of the homography matrix
 
-\[
-a b 0
-c d 0
-e f 1
-\]
+$$\begin{pmatrix}
+a & b & 0 \\
+c & d & 0 \\
+e & f & 1 \\
+\end{pmatrix}$$
 
 and the transformation is expressed as
 
-\[x' y' 1\] = \[x y 1\] times the transformation matrix.
+$$\begin{pmatrix}x' & y' & 1\end{pmatrix}
+= \begin{pmatrix}x & y & 1\end{pmatrix}
+\begin{pmatrix}
+a & b & 0 \\
+c & d & 0 \\
+e & f & 1 \\
+\end{pmatrix}$$
+
 but why, lol? the transformations are written as maps from the
 transformed coordinate system to the original coordinate system.
 why on earth would someone do this, lol?
 
-# graphics state
+## graphics state
 
 every page has a graphics state which is initialized at the beginning
 of each page, which other graphics operators shall use.
@@ -94,7 +106,62 @@ graphics state stack.
   the stack
 - the operator **Q** pushes a copy of the entire graphics state to
   its former value by popping it from the stack
-- the operator **cm** holds the ctm matrix \[a b c d e f\]
+- the operator **cm** holds the ctm matrix
+  $\begin{bmatrix}a & b & c & d & e & f\end{bmatrix}$
 
 there are a bunch of other graphics operators but we don't discuss
 about them here.
+
+## the final transformation matrix
+
+with page center as $\begin{pmatrix}c_x & c_y & 1\end{pmatrix}$,
+translation in $x$-axis as $t_x$,
+translation in $y$-axis as $t_y$,
+sheet width as $w$,
+sheet height as $h$,
+scale (both $x$ and $y$) as $s$,
+degree of anti-clockwise rotation as $t$,
+the final transformation matrix turns out to be
+
+$$
+\begin{pmatrix}
+1 & 0 & 0 \\
+0 & 1 & 0 \\
+-c_x & -c_y & 1
+\end{pmatrix}
+\cdot
+\begin{pmatrix}
+\cos(t) & \sin(t) & 0 \\
+-\sin(t) & \cos(t) & 0 \\
+0 & 0 & 1
+\end{pmatrix}
+\cdot
+\begin{pmatrix}
+s & 0 & 0 \\
+0 & s & 0 \\
+0 & 0 & 1
+\end{pmatrix}
+\cdot
+\begin{pmatrix}
+1 & 0 & 0 \\
+0 & 1 & 0 \\
+w/2 + t_x & h/2 + t_y & 1
+\end{pmatrix}
+$$
+
+which evaluates out to
+
+$$
+\begin{pmatrix}
+s\cos(t) & s\sin(t) & 0 \\
+-s\sin(t) & s\cos(t) & 0 \\
+-s\,c_x\cos(t) + s\,c_y\sin(t) + \frac{w}{2} + t_x & -s\,c_x\sin(t) - s\,c_y\cos(t) + \frac{h}{2} + t_y & 1
+\end{pmatrix}
+$$
+
+it took me three hours to chalk this down. fuck people who though aligning pdfs
+at bottom-left corner is a good idea
+and people who though applying transformations w.r.t. the bottom-left
+corner is a good idea.
+(tbh, this is the most viable option since using center might end up
+in precision loss.)
