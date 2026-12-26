@@ -1,0 +1,47 @@
+cmake_minimum_required(VERSION 3.23)
+
+project(isomorf
+  VERSION 0.0.0
+  LANGUAGES CXX
+)
+
+find_package(qpdf REQUIRED)
+
+add_library(isomorf)
+
+target_sources(isomorf
+  PRIVATE
+    src/impose.cpp
+    src/placement.cpp
+    src/placement.h
+  PUBLIC
+    FILE_SET HEADERS
+    BASE_DIRS
+      include
+    FILES
+      include/isomorf/isomorf.h
+)
+
+# NOTE: ensure that we actually need 23, otherwise bump this down
+target_compile_features(isomorf PUBLIC cxx_std_23)
+target_link_libraries(isomorf PRIVATE qpdf::libqpdf)
+
+if(
+(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC") OR
+(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+)
+  target_compile_options(isomorf PRIVATE /W4)
+
+elseif((CMAKE_CXX_COMPILER_ID STREQUAL "GNU") OR
+(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+)
+  target_compile_options(isomorf
+    PRIVATE
+      -Wall
+      -Wextra
+      -Wpedantic
+      -Wshadow
+      -Wconversion
+  )
+
+endif()
