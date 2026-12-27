@@ -112,7 +112,9 @@ graphics state stack.
 there are a bunch of other graphics operators but we don't discuss
 about them here.
 
-## the final transformation matrix
+## implementation
+
+### the final transformation matrix
 
 with page center as $\begin{pmatrix}c_x & c_y & 1\end{pmatrix}$,
 translation in $x$-axis as $t_x$,
@@ -165,3 +167,23 @@ and people who though applying transformations w.r.t. the bottom-left
 corner is a good idea.
 (tbh, this is the most viable option since using center might end up
 in precision loss.)
+
+### getting the center of a page from its CropBox
+
+we get the center of a page by taking in the page as a QPDFPageObjectHandler
+then extract the CropBox and find its center. we also have to apply
+rotation (if any) to ensure that the center gets mapped to the actual page
+center.
+
+### now we'll try to stamp a page onto the final pdf, with transformation
+
+reference: <https://github.com/qpdf/qpdf/blob/main/examples/pdf-overlay-page.cc>
+
+we need to ensure that we use CropBox instead of TrimBox.
+TrimBox is the final remaining product which is left after you trim off
+the excess once the page comes out of the printer. we don't want this.
+we want the original CropBox. we copy the XObject form into the sheet,
+set the MediaBox, write the CTM, and then set the content by adding it
+to the graphics state stack. finally, we add this sheet into our final pdf.
+
+this is SOOOOO NON-TRIVIAL. insanely hard. kudos to qpdf devs.
