@@ -45,3 +45,4 @@ endfunction()
 
 add_isomorf_test(placement_test)
 add_isomorf_test(page_geometry_test)
+add_isomorf_test(stamp_test)
