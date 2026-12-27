@@ -16,6 +16,8 @@ target_sources(isomorf
     src/impose.cpp
     src/placement.cpp
     src/placement.h
+    src/page_geometry.cpp
+    src/page_geometry.h
   PUBLIC
     FILE_SET HEADERS
     BASE_DIRS
@@ -24,7 +26,6 @@ target_sources(isomorf
       include/isomorf/isomorf.h
 )
 
-# NOTE: ensure that we actually need 23, otherwise bump this down
 target_compile_features(isomorf PUBLIC cxx_std_23)
 target_link_libraries(isomorf PRIVATE qpdf::libqpdf)
 
@@ -33,7 +34,6 @@ if(
   (CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
 )
   target_compile_options(isomorf PRIVATE /W4)
-
 elseif(
   (CMAKE_CXX_COMPILER_ID STREQUAL "GNU") OR
   (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -46,7 +46,6 @@ elseif(
       -Wshadow
       -Wconversion
   )
-
 endif()
 
 if(ISOMORF_BUILD_TESTS)
