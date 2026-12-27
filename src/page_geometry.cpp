@@ -4,18 +4,18 @@
 
 namespace isomorf {
 Point getPageCenter(QPDFPageObjectHelper page) {
-  const QPDFObjectHandle& cropBox = page.getCropBox();
+  const QPDFObjectHandle cropBox = page.getCropBox();
   if (!cropBox.isRectangle()) {
     throw std::runtime_error("page has no valid CropBox or MediaBox");
   }
-  const QPDFObjectHandle::Rectangle& pageBounds = cropBox.getArrayAsRectangle();
+  const QPDFObjectHandle::Rectangle pageBounds = cropBox.getArrayAsRectangle();
   Point pageCenterNaive = {
       (pageBounds.llx + pageBounds.urx) / 2.0,
       (pageBounds.lly + pageBounds.ury) / 2.0
   };
   Point pageCenterActual;
 
-  const QPDFMatrix& m = page.getMatrixForTransformations();
+  const QPDFMatrix m = page.getMatrixForTransformations();
   m.transform(
       pageCenterNaive.x,
       pageCenterNaive.y,
