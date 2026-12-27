@@ -1,16 +1,8 @@
 #pragma once
 
+#include "isomorf/isomorf.h"
+
 namespace isomorf {
-struct Point {
-  double x = 0.0;
-  double y = 0.0;
-};
-
-struct Size {
-  double width = 0.0;
-  double height = 0.0;
-};
-
 struct Matrix {
   double a = 1.0;
   double b = 0.0;
