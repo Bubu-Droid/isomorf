@@ -4,7 +4,6 @@
 #include <print>
 
 namespace isomorf {
-
 static bool isClose(const double& x, const double& y) {
   return (std::abs(x - y) <= 1e-9);
 }
