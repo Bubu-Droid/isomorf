@@ -6,7 +6,6 @@
 #include <string>
 #include <vector>
 
-namespace isomorf {
 static bool
 compareStrings(const std::string& actual, const std::string& expected) {
   bool result = true;
@@ -18,7 +17,6 @@ compareStrings(const std::string& actual, const std::string& expected) {
   }
   return result;
 }
-} // namespace isomorf
 
 int main() {
   QPDF in;
@@ -53,12 +51,10 @@ int main() {
   std::string sheetContent =
       std::string(sheet.getKey("/Contents").getStreamData()->view());
 
-  bool res1 = isomorf::compareStrings(sheetBox, "[ 0 0 500 600 ]");
-  bool res2 = isomorf::compareStrings(formBox, "[ 0 0 300 400 ]");
-  bool res3 = isomorf::compareStrings(
-      sheetContent,
-      "q\n0 -0.5 0.5 0 222 325 cm\n/Page0 Do\nQ"
-  );
+  bool res1 = compareStrings(sheetBox, "[ 0 0 500 600 ]");
+  bool res2 = compareStrings(formBox, "[ 0 0 300 400 ]");
+  bool res3 =
+      compareStrings(sheetContent, "q\n0 -0.5 0.5 0 222 325 cm\n/Page0 Do\nQ");
 
   return !(res1 && res2 && res3);
 }
