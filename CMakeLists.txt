@@ -5,7 +5,14 @@ project(isomorf
   LANGUAGES CXX
 )
 
-option(ISOMORF_BUILD_TESTS "Build isomorf's tests" ${PROJECT_IS_TOP_LEVEL})
+option(ISOMORF_BUILD_TESTS
+  "Build isomorf's tests"
+  ${PROJECT_IS_TOP_LEVEL}
+)
+option(ISOMORF_BUILD_EXAMPLES
+  "Build isomorf's examples"
+  ${PROJECT_IS_TOP_LEVEL}
+)
 
 find_package(qpdf REQUIRED)
 
@@ -18,6 +25,8 @@ target_sources(isomorf
     src/placement.h
     src/page_geometry.cpp
     src/page_geometry.h
+    src/stamp.cpp
+    src/stamp.h
   PUBLIC
     FILE_SET HEADERS
     BASE_DIRS
@@ -51,4 +60,8 @@ endif()
 if(ISOMORF_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
+endif()
+
+if(ISOMORF_BUILD_EXAMPLES)
+  add_subdirectory(examples)
 endif()
