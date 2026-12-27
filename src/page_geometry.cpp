@@ -15,7 +15,7 @@ Point getPageCenter(QPDFPageObjectHelper page) {
   };
   Point pageCenterActual;
 
-  QPDFMatrix m = page.getMatrixForTransformations();
+  const QPDFMatrix& m = page.getMatrixForTransformations();
   m.transform(
       pageCenterNaive.x,
       pageCenterNaive.y,
