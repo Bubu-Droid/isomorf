@@ -8,5 +8,4 @@ target_sources(stamp_all
 target_link_libraries(stamp_all
   PRIVATE
     isomorf
-    qpdf::libqpdf
 )
