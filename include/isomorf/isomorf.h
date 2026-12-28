@@ -20,10 +20,17 @@ struct Placement {
   double scale = 1.0;
 };
 
+struct Color {
+  double red = 1.0;
+  double green = 1.0;
+  double blue = 1.0;
+};
+
 void impose(
     const std::filesystem::path& input,
     const std::filesystem::path& output,
     const Size& sheetSize,
-    const std::vector<Placement>& placements
+    const std::vector<Placement>& placements,
+    const std::vector<Color>& backgrounds = {}
 );
 } // namespace isomorf

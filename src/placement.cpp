@@ -28,8 +28,8 @@ Matrix placementMatrix(
   double b = s * sinT;
   double c = -s * sinT;
   double d = s * cosT;
-  double e = -s * cX * cosT + s * cY * sinT + w / 2 + tX;
-  double f = -s * cX * sinT - s * cY * cosT + h / 2 + tY;
+  double e = -s * cX * cosT + s * cY * sinT + w / 2.0 + tX;
+  double f = -s * cX * sinT - s * cY * cosT + h / 2.0 + tY;
 
   return {a, b, c, d, e, f};
 }

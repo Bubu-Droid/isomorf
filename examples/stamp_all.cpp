@@ -29,7 +29,7 @@ int main(int argc, char* argv[]) {
           50.0,
           2
       );
-      isomorf::stampPage(out, page, sheetSize, ctm);
+      isomorf::stampPage(out, page, sheetSize, ctm, {});
     }
 
     QPDFWriter writer(out, argv[2]);

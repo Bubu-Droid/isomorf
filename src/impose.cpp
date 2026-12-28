@@ -17,12 +17,17 @@ static bool isPositive(double n) {
   return std::isfinite(n) && (n > 0);
 }
 
+static bool isColorValue(double n) {
+  return n >= 0 && n <= 1;
+}
+
 namespace isomorf {
 void impose(
     const std::filesystem::path& input,
     const std::filesystem::path& output,
     const Size& sheetSize,
-    const std::vector<Placement>& placements
+    const std::vector<Placement>& placements,
+    const std::vector<Color>& backgrounds
 ) {
   if (!std::filesystem::exists(input)) {
     throw std::invalid_argument("input file does not exist");
@@ -53,9 +58,19 @@ void impose(
     );
   }
 
+  if (!backgrounds.empty() && backgrounds.size() != pages.size()) {
+    throw std::invalid_argument(
+        "number of backgrounds does not match number of pages"
+    );
+  }
+
   for (std::size_t i = 0; i < pages.size(); i++) {
     QPDFPageObjectHelper page = pages[i];
     const Placement placement = placements[i];
+    Color background;
+    if (!backgrounds.empty()) {
+      background = backgrounds[i];
+    }
 
     if (!isPositive(placement.scale)) {
       throw std::invalid_argument("scale must be positive");
@@ -70,6 +85,11 @@ void impose(
       throw std::invalid_argument("rotation degree must be finite");
     }
 
+    if (!isColorValue(background.red) || !isColorValue(background.green)
+        || !isColorValue(background.blue)) {
+      throw std::invalid_argument("color values must be between 0 and 1");
+    }
+
     const Point pageCenter = getPageCenter(page);
     const Matrix ctm = placementMatrix(
         pageCenter,
@@ -78,7 +98,7 @@ void impose(
         placement.clockDeg,
         placement.scale
     );
-    stampPage(out, page, sheetSize, ctm);
+    stampPage(out, page, sheetSize, ctm, background);
   }
 
   QPDFWriter writer(out, output.string().c_str());

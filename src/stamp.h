@@ -10,6 +10,7 @@ void stampPage(
     QPDF& out,
     QPDFPageObjectHelper page,
     const Size& sheetSize,
-    const Matrix& m
+    const Matrix& m,
+    const Color& background
 );
 }

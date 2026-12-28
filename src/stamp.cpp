@@ -5,12 +5,15 @@
 #include <qpdf/QPDFPageDocumentHelper.hh>
 #include <string>
 
+#include "isomorf/isomorf.h"
+
 namespace isomorf {
 void stampPage(
     QPDF& out,
     QPDFPageObjectHelper page,
     const Size& sheetSize,
-    const Matrix& m
+    const Matrix& m,
+    const Color& background
 ) {
   QPDFObjectHandle pageForm = page.getFormXObjectForPage();
   pageForm.getDict().replaceKey(
@@ -35,7 +38,17 @@ void stampPage(
       )
   );
   std::string ctm = QPDFMatrix(m.a, m.b, m.c, m.d, m.e, m.f).unparse();
-  std::string newContent = std::format("q\n{} cm\n/Page0 Do\nQ", ctm);
+
+  std::string fill = std::format(
+      "q\n{:.5f} {:.5f} {:.5f} rg\n0 0 {:.5f} {:.5f} re\nf\nQ\n",
+      background.red,
+      background.green,
+      background.blue,
+      sheetSize.width,
+      sheetSize.height
+  );
+
+  std::string newContent = fill + std::format("q\n{} cm\n/Page0 Do\nQ", ctm);
   sheet.replaceKey("/Contents", out.newStream(newContent));
 
   QPDFPageDocumentHelper(out).addPage(out.makeIndirectObject(sheet), false);
