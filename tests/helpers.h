@@ -1,0 +1,70 @@
+#pragma once
+
+#include <cstddef>
+#include <filesystem>
+#include <print>
+#include <qpdf/QPDF.hh>
+#include <qpdf/QPDFObjectHandle.hh>
+#include <qpdf/QPDFPageDocumentHelper.hh>
+#include <qpdf/QPDFWriter.hh>
+#include <string>
+#include <vector>
+
+inline bool compareStrings(
+    const std::string& name,
+    const std::string& actual,
+    const std::string& expected
+) {
+  bool result = true;
+  if (actual != expected) {
+    std::println("Strings do not match for: {}", name);
+    std::println("Actual: {}", actual);
+    std::println("Expected: {}", expected);
+    result = false;
+  }
+  return result;
+}
+
+inline void writeSource(const std::filesystem::path& path) {
+  QPDF pdf;
+  pdf.emptyPDF();
+  for (int i = 0; i < 2; i++) {
+    QPDFObjectHandle page = pdf.makeIndirectObject(
+        "<< /Type /Page /MediaBox [0 0 300 400] /Resources << >> >>"_qpdf
+    );
+    page.replaceKey("/Contents", pdf.newStream("0 0 10 10 re f"));
+    QPDFPageDocumentHelper(pdf).addPage(page, false);
+  }
+  QPDFWriter writer(pdf, path.string().c_str());
+  writer.write();
+}
+
+inline bool checkPage(
+    const std::string& name,
+    const std::filesystem::path& path,
+    const std::size_t& index,
+    const std::string& box,
+    const std::string& content
+) {
+  QPDF in;
+  in.processFile(path.string().c_str());
+
+  const std::vector<QPDFPageObjectHelper> pages =
+      QPDFPageDocumentHelper(in).getAllPages();
+
+  if (pages.size() != 2) {
+    std::println("Number of pages is not equal to 2 for: {}", name);
+    return false;
+  }
+
+  QPDFObjectHandle page = pages.at(index).getObjectHandle();
+
+  std::string pageBox = page.getKey("/MediaBox").unparse();
+  std::string pageContent =
+      std::string(page.getKey("/Contents").getStreamData()->view());
+
+  bool res1 = compareStrings(name + " MediaBox", pageBox, box);
+  bool res2 = compareStrings(name + " content", pageContent, content);
+
+  return res1 && res2;
+}

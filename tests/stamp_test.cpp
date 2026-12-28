@@ -6,20 +6,7 @@
 #include <string>
 #include <vector>
 
-static bool compareStrings(
-    const std::string& name,
-    const std::string& actual,
-    const std::string& expected
-) {
-  bool result = true;
-  if (actual != expected) {
-    std::println("Strings do not match for: {}", name);
-    std::println("Actual: {}", actual);
-    std::println("Expected: {}", expected);
-    result = false;
-  }
-  return result;
-}
+#include "helpers.h"
 
 int main() {
   QPDF in;
