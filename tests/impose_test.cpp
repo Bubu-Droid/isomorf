@@ -11,11 +11,14 @@
 
 #include "isomorf/isomorf.h"
 
-static bool
-compareStrings(const std::string& actual, const std::string& expected) {
+static bool compareStrings(
+    const std::string& name,
+    const std::string& actual,
+    const std::string& expected
+) {
   bool result = true;
   if (actual != expected) {
-    std::println("Strings do not match!");
+    std::println("Strings do not match for: {}", name);
     std::println("Actual: {}", actual);
     std::println("Expected: {}", expected);
     result = false;
@@ -59,6 +62,7 @@ static bool isRejected(
 }
 
 static bool checkPage(
+    const std::string& name,
     const std::filesystem::path& path,
     const std::size_t& index,
     const std::string& box,
@@ -71,7 +75,7 @@ static bool checkPage(
       QPDFPageDocumentHelper(in).getAllPages();
 
   if (pages.size() != 2) {
-    std::println("Number of pages is not equal to 2!");
+    std::println("Number of pages is not equal to 2 for: {}", name);
     return false;
   }
 
@@ -81,8 +85,8 @@ static bool checkPage(
   std::string pageContent =
       std::string(page.getKey("/Contents").getStreamData()->view());
 
-  bool res1 = compareStrings(pageBox, box);
-  bool res2 = compareStrings(pageContent, content);
+  bool res1 = compareStrings(name + " MediaBox", pageBox, box);
+  bool res2 = compareStrings(name + " content", pageContent, content);
 
   return res1 && res2;
 }
@@ -141,18 +145,26 @@ int main() {
       {orange}
   );
 
-  bool res7 = checkPage(input, 0, "[ 0 0 300 400 ]", "0 0 10 10 re f");
+  bool res7 = checkPage(
+      "input page 1",
+      input,
+      0,
+      "[ 0 0 300 400 ]",
+      "0 0 10 10 re f"
+  );
 
   bool res8 = !std::filesystem::exists(output);
   isomorf::impose(input, output, sheetSize, {plain, turned}, {orange, blue});
 
   bool res9 = checkPage(
+      "output page 1",
       output,
       0,
       "[ 0 0 500 600 ]",
       "q\n1.00000 0.50000 0.00000 rg\n0 0 500.00000 600.00000 re\nf\nQ\nq\n1 0 0 1 100 100 cm\n/Page0 Do\nQ"
   );
   bool res10 = checkPage(
+      "output page 2",
       output,
       1,
       "[ 0 0 500 600 ]",

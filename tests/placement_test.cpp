@@ -2,18 +2,23 @@
 
 #include <cmath>
 #include <print>
+#include <string>
 
 namespace isomorf {
 static bool isClose(const double& x, const double& y) {
   return (std::abs(x - y) <= 1e-9);
 }
 
-static bool compareMatrices(const Matrix& X, const Matrix& Y) {
+static bool compareMatrices(
+    const std::string& name,
+    const Matrix& X,
+    const Matrix& Y
+) {
   const bool result = (isClose(X.a, Y.a)) && (isClose(X.b, Y.b))
       && (isClose(X.c, Y.c)) && (isClose(X.d, Y.d)) && (isClose(X.e, Y.e))
       && (isClose(X.f, Y.f));
   if (!result) {
-    std::println("Matrices do not match!");
+    std::println("Matrices do not match for: {}", name);
     std::println(
         "Actual: [{}, {}, {}, {}, {}, {}]",
         X.a,
@@ -51,12 +56,21 @@ int main() {
       0.5
   );
 
-  const bool res1 =
-      isomorf::compareMatrices(X, {1.0, 0.0, 0.0, 1.0, 150.0, 100.0});
-  const bool res2 =
-      isomorf::compareMatrices(Y, {1.0, 0.0, 0.0, 1.0, 100.0, 150.0});
-  const bool res3 =
-      isomorf::compareMatrices(Z, {0.0, -0.5, 0.5, 0.0, 247.0, 300.0});
+  const bool res1 = isomorf::compareMatrices(
+      "portrait page, no transformation",
+      X,
+      {1.0, 0.0, 0.0, 1.0, 150.0, 100.0}
+  );
+  const bool res2 = isomorf::compareMatrices(
+      "landscape page, no transformation",
+      Y,
+      {1.0, 0.0, 0.0, 1.0, 100.0, 150.0}
+  );
+  const bool res3 = isomorf::compareMatrices(
+      "offset, rotated and scaled",
+      Z,
+      {0.0, -0.5, 0.5, 0.0, 247.0, 300.0}
+  );
 
   return !(res1 && res2 && res3);
 }

@@ -6,11 +6,14 @@
 #include <string>
 #include <vector>
 
-static bool
-compareStrings(const std::string& actual, const std::string& expected) {
+static bool compareStrings(
+    const std::string& name,
+    const std::string& actual,
+    const std::string& expected
+) {
   bool result = true;
   if (actual != expected) {
-    std::println("Strings do not match!");
+    std::println("Strings do not match for: {}", name);
     std::println("Actual: {}", actual);
     std::println("Expected: {}", expected);
     result = false;
@@ -52,9 +55,10 @@ int main() {
   std::string sheetContent =
       std::string(sheet.getKey("/Contents").getStreamData()->view());
 
-  bool res1 = compareStrings(sheetBox, "[ 0 0 500 600 ]");
-  bool res2 = compareStrings(formBox, "[ 0 0 300 400 ]");
+  bool res1 = compareStrings("sheet MediaBox", sheetBox, "[ 0 0 500 600 ]");
+  bool res2 = compareStrings("form BBox", formBox, "[ 0 0 300 400 ]");
   bool res3 = compareStrings(
+      "sheet content",
       sheetContent,
       "q\n1.00000 0.50000 0.00000 rg\n0 0 500.00000 600.00000 re\nf\nQ\nq\n0 -0.5 0.5 0 222 325 cm\n/Page0 Do\nQ"
   );
