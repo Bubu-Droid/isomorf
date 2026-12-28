@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <filesystem>
 #include <vector>
 
@@ -24,6 +25,22 @@ struct Color {
   double red = 1.0;
   double green = 1.0;
   double blue = 1.0;
+};
+
+class Imposer {
+public:
+  Imposer(const std::filesystem::path& input, const Size& sheetSize);
+
+  std::size_t getPageCount() const;
+  void setPlacement(std::size_t index, const Placement& placement);
+  void setBackground(std::size_t index, const Color& background);
+  void write(const std::filesystem::path& output) const;
+
+private:
+  std::filesystem::path m_input;
+  Size m_sheetSize;
+  std::vector<Placement> m_placements;
+  std::vector<Color> m_backgrounds;
 };
 
 void impose(
