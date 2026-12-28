@@ -4,6 +4,7 @@
 #include <qpdf/QPDFPageDocumentHelper.hh>
 
 #include "checks.h"
+#include "impose.h"
 #include "isomorf/isomorf.h"
 
 namespace isomorf {

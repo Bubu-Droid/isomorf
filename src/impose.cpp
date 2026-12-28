@@ -1,3 +1,5 @@
+#include "impose.h"
+
 #include <cstddef>
 #include <filesystem>
 #include <qpdf/QPDF.hh>
