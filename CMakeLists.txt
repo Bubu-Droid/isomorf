@@ -20,8 +20,9 @@ add_library(isomorf)
 
 target_sources(isomorf
   PRIVATE
-    src/impose.cpp
     src/imposer.cpp
+    src/impose.cpp
+    src/impose.h
     src/checks.cpp
     src/checks.h
     src/placement.cpp
