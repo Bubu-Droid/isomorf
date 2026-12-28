@@ -104,13 +104,67 @@ graphics state stack.
 
 - the operator **q** pushes a copy of the entire graphics state into
   the stack
-- the operator **Q** pushes a copy of the entire graphics state to
+- the operator **Q** restores the graphics state to
   its former value by popping it from the stack
-- the operator **cm** holds the ctm matrix
+- the operator **cm** multiplies the ctm
   $\begin{bmatrix}a & b & c & d & e & f\end{bmatrix}$
 
 there are a bunch of other graphics operators but we don't discuss
 about them here.
+
+## page tree
+
+the pages of a document are accessed through the page tree which
+contains the ordering of the pages. the page tree contains nodes
+of two types, intermediate nodes called page tree nodes, and
+leaf nodes called page objects. the most important key of a
+page tree node is **Type**.
+
+| key  | type | value                                                                         |
+| ---- | ---- | ----------------------------------------------------------------------------- |
+| Type | name | type of the pdf object of this dictionary; must be Pages for a page tree node |
+
+here are a few important page objects that are frequently needed:
+
+| key       | type            | value                                                                                                  |
+| --------- | --------------- | ------------------------------------------------------------------------------------------------------ |
+| Type      | name            | is Page for a page object                                                                              |
+| Resources | dictionary      | a dictionary containing resources required by the page                                                 |
+| MediaBox  | rectangle       | a rectangle defining the physical boundaries of the physical medium on which the page is to be printed |
+| CropBox   | rectangle       | a rectangle defining the visible region of the default user space                                      |
+| TrimBox   | rectangle       | a rectangle defining the intended dimensions after trimming                                            |
+| Contents  | stream or array | a content stream describing the content of the page                                                    |
+| Rotate    | integer         | the number of degrees by which the page should be rotated (must be a multiple of 90)                   |
+
+one can inherit properties from the **Pages** page tree node into the
+**Page** page objects.
+
+## form XObjects
+
+an XObject is a pdf content stream that has a self-contained description
+of any sequence of graphics objects. the same form XObject can be used
+multiple times to print the same thing, up to change in graphics state.
+this is what helps us to copy form XObjects from the initial pdf, apply
+transformations, and then apply a CTM and them print it into the
+new pdf. the form XObject can be printed using the **Do** operator.
+each form XObject is defined in its own coordinate system, called
+the form space.
+
+a few important form XObject dictionary entries are:
+
+| key       | type       | value                                                                               |
+| --------- | ---------- | ----------------------------------------------------------------------------------- |
+| Type      | name       | type of the pdf object this dictionary describes; must be XObject for form XObjects |
+| Subtype   | name       | type of the pdf object this dictionary describes; must be Form for form XObjects    |
+| BBox      | rectangle  | a rectangle giving the coordinates of the XObject's bounding box                    |
+| Matrix    | array      | an array of six number specifying the form transformation matrix                    |
+| Resources | dictionary | a dictionary specifying resources required by the form XObject, e.g., fonts, etc.   |
+
+we have other types of XObjects other than form XObjects, but we don't discuss
+them here. also, it is important to note that we must make a copy of
+**Resources** in form XObjects instead of using a reference XObject
+since that would just create a reference to the original pdf which
+would cause problems when the original pdf is renamed, moved, or deleted.
 
 ## implementation
 
@@ -170,7 +224,7 @@ in precision loss.)
 
 ### getting the center of a page from its CropBox
 
-we get the center of a page by taking in the page as a QPDFPageObjectHandler
+we get the center of a page by taking in the page as a QPDFPageObjectHelper
 then extract the CropBox and find its center. we also have to apply
 rotation (if any) to ensure that the center gets mapped to the actual page
 center.
@@ -187,3 +241,8 @@ set the MediaBox, write the CTM, and then set the content by adding it
 to the graphics state stack. finally, we add this sheet into our final pdf.
 
 this is SOOOOO NON-TRIVIAL. insanely hard. kudos to qpdf devs.
+
+### setting the bg color
+
+we set the bg color using **rg** and draw the box using **re** which is then
+filled using **f**.
