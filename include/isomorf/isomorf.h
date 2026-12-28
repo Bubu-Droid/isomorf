@@ -42,12 +42,4 @@ private:
   std::vector<Placement> m_placements;
   std::vector<Color> m_backgrounds;
 };
-
-void impose(
-    const std::filesystem::path& input,
-    const std::filesystem::path& output,
-    const Size& sheetSize,
-    const std::vector<Placement>& placements,
-    const std::vector<Color>& backgrounds = {}
-);
 } // namespace isomorf
