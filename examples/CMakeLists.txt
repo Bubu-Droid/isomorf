@@ -10,8 +10,3 @@ target_link_libraries(stamp_all
     isomorf
     qpdf::libqpdf
 )
-
-target_include_directories(stamp_all
-  PRIVATE
-    ${PROJECT_SOURCE_DIR}/src
-)

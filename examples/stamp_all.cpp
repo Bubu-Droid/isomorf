@@ -1,11 +1,11 @@
+#include <cstddef>
 #include <exception>
 #include <print>
+#include <qpdf/QPDF.hh>
 #include <qpdf/QPDFPageDocumentHelper.hh>
-#include <qpdf/QPDFWriter.hh>
+#include <vector>
 
-#include "page_geometry.h"
-#include "placement.h"
-#include "stamp.h"
+#include "isomorf/isomorf.h"
 
 int main(int argc, char* argv[]) {
   if (argc != 3) {
@@ -16,24 +16,20 @@ int main(int argc, char* argv[]) {
   try {
     QPDF in;
     in.processFile(argv[1]);
-    QPDF out;
-    out.emptyPDF();
+    const std::size_t pageCount =
+        QPDFPageDocumentHelper(in).getAllPages().size();
 
     const isomorf::Size sheetSize {500.0, 500.0};
-    for (const auto& page : QPDFPageDocumentHelper::get(in).getAllPages()) {
-      const isomorf::Point pageCenter = isomorf::getPageCenter(page);
-      const isomorf::Matrix ctm = isomorf::placementMatrix(
-          pageCenter,
-          sheetSize,
-          {50.0, -50.0},
-          50.0,
-          2
-      );
-      isomorf::stampPage(out, page, sheetSize, ctm, {});
-    }
+    const isomorf::Placement placement {{50.0, -50.0}, 50.0, 2.0};
+    const isomorf::Color background {0.8, 0.9, 1.0};
 
-    QPDFWriter writer(out, argv[2]);
-    writer.write();
+    isomorf::impose(
+        argv[1],
+        argv[2],
+        sheetSize,
+        std::vector<isomorf::Placement>(pageCount, placement),
+        std::vector<isomorf::Color>(pageCount, background)
+    );
   } catch (const std::exception& e) {
     std::println(stderr, "error: {}", e.what());
     return 1;
