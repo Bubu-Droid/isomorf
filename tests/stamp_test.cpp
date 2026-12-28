@@ -42,7 +42,7 @@ int main() {
   const std::vector<QPDFPageObjectHelper> sheets =
       QPDFPageDocumentHelper(out).getAllPages();
   if (sheets.size() != 1) {
-    std::println("Number of pages is not equal to 1!");
+    std::println("Number of pages is not equal to 1");
     return 1;
   }
 

@@ -55,7 +55,7 @@ int main() {
   bool res4 = false;
   try {
     isomorf::getPageCenter(page4);
-    std::println("Expected an exception for a page with no box!");
+    std::println("Expected an exception for: page with no box");
   } catch (const std::runtime_error&) {
     res4 = true;
   }
