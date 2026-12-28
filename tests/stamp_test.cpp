@@ -32,7 +32,8 @@ int main() {
       out,
       page,
       {500.0, 600.0},
-      {0.0, -0.5, 0.5, 0.0, 222.0, 325.0}
+      {0.0, -0.5, 0.5, 0.0, 222.0, 325.0},
+      {1.0, 0.5, 0.0}
   );
 
   const std::vector<QPDFPageObjectHelper> sheets =
@@ -53,8 +54,10 @@ int main() {
 
   bool res1 = compareStrings(sheetBox, "[ 0 0 500 600 ]");
   bool res2 = compareStrings(formBox, "[ 0 0 300 400 ]");
-  bool res3 =
-      compareStrings(sheetContent, "q\n0 -0.5 0.5 0 222 325 cm\n/Page0 Do\nQ");
+  bool res3 = compareStrings(
+      sheetContent,
+      "q\n1.00000 0.50000 0.00000 rg\n0 0 500.00000 600.00000 re\nf\nQ\nq\n0 -0.5 0.5 0 222 325 cm\n/Page0 Do\nQ"
+  );
 
   return !(res1 && res2 && res3);
 }

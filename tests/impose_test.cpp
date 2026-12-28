@@ -1,3 +1,5 @@
+#include <isomorf/isomorf.h>
+
 #include <cstddef>
 #include <filesystem>
 #include <print>
@@ -42,11 +44,12 @@ static bool isRejected(
     const std::filesystem::path& input,
     const std::filesystem::path& output,
     const isomorf::Size& sheetSize,
-    const std::vector<isomorf::Placement>& placements
+    const std::vector<isomorf::Placement>& placements,
+    const std::vector<isomorf::Color>& backgrounds = {}
 ) {
   bool res = false;
   try {
-    isomorf::impose(input, output, sheetSize, placements);
+    isomorf::impose(input, output, sheetSize, placements, backgrounds);
   } catch (const std::invalid_argument&) {
     res = true;
   }
@@ -99,6 +102,11 @@ int main() {
   const isomorf::Placement turned {{0.0, 0.0}, 90.0, 1.0};
   const isomorf::Placement noScale {{0.0, 0.0}, 0.0, 0.0};
 
+  const isomorf::Color orange {1.0, 0.5, 0.0};
+  const isomorf::Color blue {0.0, 0.25, 0.75};
+  const isomorf::Color tooBig {255.0, 0.0, 0.0};
+  const isomorf::Color tooSmall {0.0, -1.0, 0.0};
+
   bool res1 =
       isRejected("missing input", missing, output, sheetSize, {plain, plain});
   bool res2 = isRejected("same file", input, input, sheetSize, {plain, plain});
@@ -110,26 +118,51 @@ int main() {
   bool res6 =
       isRejected("no scale", input, output, sheetSize, {plain, noScale});
 
+  bool res11 = isRejected(
+      "color beyond upper limit",
+      input,
+      output,
+      sheetSize,
+      {plain, plain},
+      {orange, tooBig}
+  );
+  bool res12 = isRejected(
+      "color beyond lower limit",
+      input,
+      output,
+      sheetSize,
+      {plain, plain},
+      {orange, tooSmall}
+  );
+  bool res13 = isRejected(
+      "backgrounds.size not equal to placements.size",
+      input,
+      output,
+      sheetSize,
+      {plain, plain},
+      {orange}
+  );
+
   bool res7 = checkPage(input, 0, "[ 0 0 300 400 ]", "0 0 10 10 re f");
 
   bool res8 = !std::filesystem::exists(output);
-  isomorf::impose(input, output, sheetSize, {plain, turned});
+  isomorf::impose(input, output, sheetSize, {plain, turned}, {orange, blue});
 
   bool res9 = checkPage(
       output,
       0,
       "[ 0 0 500 600 ]",
-      "q\n1 0 0 1 100 100 cm\n/Page0 Do\nQ"
+      "q\n1.00000 0.50000 0.00000 rg\n0 0 500.00000 600.00000 re\nf\nQ\nq\n1 0 0 1 100 100 cm\n/Page0 Do\nQ"
   );
   bool res10 = checkPage(
       output,
       1,
       "[ 0 0 500 600 ]",
-      "q\n0 -1 1 0 50 450 cm\n/Page0 Do\nQ"
+      "q\n0.00000 0.25000 0.75000 rg\n0 0 500.00000 600.00000 re\nf\nQ\nq\n0 -1 1 0 50 450 cm\n/Page0 Do\nQ"
   );
 
   return !(
       (res1 && res2 && res3 && res4 && res5 && res6) && res7 && res8
-      && (res9 && res10)
+      && (res9 && res10) && (res11 && res12 && res13)
   );
 }
