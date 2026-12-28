@@ -21,6 +21,8 @@ add_library(isomorf)
 target_sources(isomorf
   PRIVATE
     src/impose.cpp
+    src/checks.cpp
+    src/checks.h
     src/placement.cpp
     src/placement.h
     src/page_geometry.cpp

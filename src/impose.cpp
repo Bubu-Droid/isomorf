@@ -1,4 +1,3 @@
-#include <cmath>
 #include <cstddef>
 #include <filesystem>
 #include <qpdf/QPDF.hh>
@@ -8,18 +7,11 @@
 #include <stdexcept>
 #include <vector>
 
+#include "checks.h"
 #include "isomorf/isomorf.h"
 #include "page_geometry.h"
 #include "placement.h"
 #include "stamp.h"
-
-static bool isPositive(double n) {
-  return std::isfinite(n) && (n > 0);
-}
-
-static bool isColorValue(double n) {
-  return n >= 0 && n <= 1;
-}
 
 namespace isomorf {
 void impose(
@@ -29,14 +21,7 @@ void impose(
     const std::vector<Placement>& placements,
     const std::vector<Color>& backgrounds
 ) {
-  if (!std::filesystem::exists(input)) {
-    throw std::invalid_argument("input file does not exist");
-  }
-
-  if (std::filesystem::exists(output)
-      && std::filesystem::equivalent(input, output)) {
-    throw std::invalid_argument("input and output files must be distinct");
-  }
+  checkIOFiles(input, output);
 
   QPDF in;
   in.processFile(input.string().c_str());
@@ -52,11 +37,7 @@ void impose(
     );
   }
 
-  if (!isPositive(sheetSize.width) || !isPositive(sheetSize.height)) {
-    throw std::invalid_argument(
-        "width and height of output pdf must be positive"
-    );
-  }
+  checkSheetSize(sheetSize);
 
   if (!backgrounds.empty() && backgrounds.size() != pages.size()) {
     throw std::invalid_argument(
@@ -72,23 +53,8 @@ void impose(
       background = backgrounds[i];
     }
 
-    if (!isPositive(placement.scale)) {
-      throw std::invalid_argument("scale must be positive");
-    }
-
-    if (!std::isfinite(placement.offset.x)
-        || !std::isfinite(placement.offset.y)) {
-      throw std::invalid_argument("offset parameters must be finite");
-    }
-
-    if (!std::isfinite(placement.clockDeg)) {
-      throw std::invalid_argument("rotation degree must be finite");
-    }
-
-    if (!isColorValue(background.red) || !isColorValue(background.green)
-        || !isColorValue(background.blue)) {
-      throw std::invalid_argument("color values must be between 0 and 1");
-    }
+    checkPlacement(placement);
+    checkColor(background);
 
     const Point pageCenter = getPageCenter(page);
     const Matrix ctm = placementMatrix(
