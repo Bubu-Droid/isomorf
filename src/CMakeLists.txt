@@ -1,4 +1,5 @@
 add_library(isomorf)
+add_library(isomorf::isomorf ALIAS isomorf)
 
 target_sources(isomorf
   PRIVATE
