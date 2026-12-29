@@ -51,3 +51,14 @@ add_isomorf_test(imposer_test)
 add_isomorf_test(links_test)
 add_isomorf_test(page_jumps_test)
 add_isomorf_test(layers_test)
+
+# the parser belongs to the cli and not to the library
+add_isomorf_test(arguments_test)
+target_sources(arguments_test
+  PRIVATE
+    ${PROJECT_SOURCE_DIR}/cli/arguments.cpp
+)
+target_include_directories(arguments_test
+  PRIVATE
+    ${PROJECT_SOURCE_DIR}/cli
+)
