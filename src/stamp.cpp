@@ -51,6 +51,11 @@ void stampPage(
   std::string newContent = fill + std::format("q\n{} cm\n/Page0 Do\nQ", ctm);
   sheet.replaceKey("/Contents", out.newStream(newContent));
 
-  QPDFPageDocumentHelper(out).addPage(out.makeIndirectObject(sheet), false);
+  sheet = out.makeIndirectObject(sheet);
+  QPDFPageDocumentHelper(out).addPage(sheet, false);
+
+  QPDFMatrix annotMatrix(m.a, m.b, m.c, m.d, m.e, m.f);
+  annotMatrix.concat(QPDFMatrix(page.getMatrixForTransformations()));
+  QPDFPageObjectHelper(sheet).copyAnnotations(page, annotMatrix);
 }
 } // namespace isomorf
