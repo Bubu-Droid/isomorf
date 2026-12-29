@@ -11,6 +11,7 @@
 
 #include "checks.h"
 #include "isomorf/isomorf.h"
+#include "layers.h"
 #include "links.h"
 #include "page_geometry.h"
 #include "placement.h"
@@ -75,6 +76,7 @@ void impose(
   }
 
   fixPageJumps(in, out, matrices);
+  copyLayers(in, out);
   QPDFWriter writer(out, output.string().c_str());
   writer.write();
 }
