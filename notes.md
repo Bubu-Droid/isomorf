@@ -224,6 +224,24 @@ heading to the destination using a GoTo action.
 it can also be defined indirectly by using a name object or string,
 which is then referred to as named destinations.
 
+### optional content
+
+pdfs have support for showing optional content which can be toggled
+dynamically. the switches of these groups are stored in /OCProperties
+in the catalog. if absent, every content that is supposed to
+be hidden is shown unconditionally. we need to bring in these missing
+_switches_ now (the layers have already been copied).
+
+here are a few entries in an optional content group dictionary:
+
+| key  | type        | value                                                                               |
+| ---- | ----------- | ----------------------------------------------------------------------------------- |
+| Type | name        | the type of pdf object this dictionary describes; must be OCG for optional content  |
+| Name | text string | the name of the optional group, suitable for presentation in a viewer's application |
+
+<!-- TODO: add the tutorial vid -->
+i'm burnt out. can't write no more. watch the tutorial video.
+
 ## implementation
 
 ### the final transformation matrix
@@ -304,3 +322,15 @@ this is SOOOOO NON-TRIVIAL. insanely hard. kudos to qpdf devs.
 
 we set the bg color using **rg** and draw the box using **re** which is then
 filled using **f**.
+
+### importing annotations
+
+our stamps miss link annotations, e.g., the box you see when you hover on a
+link. we need to stamp these annotations now. annotations often use a
+key called Dest which describes the hyperlink which to follow. now,
+if an annotation maps to some part of a page that is later in the document
+that hasn't been set up in the output pdf yet, we run into problems.
+this is why we first paint the annotations and then finally set up the missing
+destinations.
+
+### setting up layers
