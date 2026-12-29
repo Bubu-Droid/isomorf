@@ -76,7 +76,7 @@ void stampPage(
   sheet.replaceKey("/Contents", out.newStream(newContent));
 
   sheet = out.makeIndirectObject(sheet);
-  QPDFPageDocumentHelper(out).addPage(sheet, false);
+  QPDFPageDocumentHelper::get(out).addPage(sheet, false);
 
   const QPDFMatrix annotMatrix = getAnnotMatrix(page, m);
   QPDFPageObjectHelper sheetPage = QPDFPageObjectHelper(sheet);

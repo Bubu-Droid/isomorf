@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <cstddef>
 #include <cstdio>
 #include <filesystem>
@@ -12,6 +13,10 @@
 #include <qpdf/QPDFWriter.hh>
 #include <string>
 #include <vector>
+
+inline bool isClose(const double& x, const double& y) {
+  return (std::abs(x - y) <= 1e-9);
+}
 
 inline bool compareStrings(
     const std::string& name,

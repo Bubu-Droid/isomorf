@@ -1,15 +1,11 @@
 #include "placement.h"
 
-#include <cmath>
 #include <cstdio>
 #include <print>
 #include <string>
 
+#include "helpers.h"
 #include "isomorf/isomorf.h"
-
-static bool isClose(const double& x, const double& y) {
-  return (std::abs(x - y) <= 1e-9);
-}
 
 static bool compareMatrices(
     const std::string& name,

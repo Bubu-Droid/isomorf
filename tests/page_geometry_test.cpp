@@ -1,6 +1,5 @@
 #include "page_geometry.h"
 
-#include <cmath>
 #include <cstdio>
 #include <print>
 #include <qpdf/QPDF.hh>
@@ -8,16 +7,13 @@
 #include <stdexcept>
 #include <string>
 
+#include "helpers.h"
 #include "isomorf/isomorf.h"
-
-static bool isClose(const double& x, const double& y) {
-  return (std::abs(x - y) <= 1e-9);
-}
 
 static bool comparePageCenter(
     const std::string& name,
-    isomorf::Point p,
-    isomorf::Point q
+    const isomorf::Point& p,
+    const isomorf::Point& q
 ) {
   const bool result = (isClose(p.x, q.x)) && (isClose(p.y, q.y));
   if (!result) {

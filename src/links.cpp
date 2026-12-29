@@ -79,9 +79,9 @@ getAnnotations(QPDFPageObjectHelper page) {
 
 void fixPageJumps(QPDF& in, QPDF& out, const std::vector<Matrix>& matrices) {
   const std::vector<QPDFPageObjectHelper> pages =
-      QPDFPageDocumentHelper(in).getAllPages();
+      QPDFPageDocumentHelper::get(in).getAllPages();
   const std::vector<QPDFPageObjectHelper> sheets =
-      QPDFPageDocumentHelper(out).getAllPages();
+      QPDFPageDocumentHelper::get(out).getAllPages();
 
   std::map<QPDFObjGen, std::size_t> pageIndex;
   for (std::size_t i = 0; i < pages.size(); i++) {
