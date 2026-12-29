@@ -11,6 +11,7 @@
 
 #include "checks.h"
 #include "isomorf/isomorf.h"
+#include "links.h"
 #include "page_geometry.h"
 #include "placement.h"
 #include "stamp.h"
@@ -47,6 +48,8 @@ void impose(
     );
   }
 
+  std::vector<Matrix> matrices;
+
   for (std::size_t i = 0; i < pages.size(); i++) {
     QPDFPageObjectHelper page = pages[i];
     const Placement placement = placements[i];
@@ -67,8 +70,11 @@ void impose(
         placement.scale
     );
     stampPage(out, page, sheetSize, ctm, background);
+
+    matrices.push_back(ctm);
   }
 
+  fixPageJumps(in, out, matrices);
   QPDFWriter writer(out, output.string().c_str());
   writer.write();
 }
