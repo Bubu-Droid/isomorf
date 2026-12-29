@@ -13,7 +13,8 @@
 #include "impose.h"
 #include "isomorf/isomorf.h"
 
-static void writeJumps(const std::filesystem::path& path) {
+static void
+writeJumps(const std::filesystem::path& path, const long long& rotate) {
   QPDF pdf;
   pdf.emptyPDF();
   QPDFObjectHandle page1 = pdf.makeIndirectObject(
@@ -22,6 +23,7 @@ static void writeJumps(const std::filesystem::path& path) {
   QPDFObjectHandle page2 = pdf.makeIndirectObject(
       "<< /Type /Page /MediaBox [0 0 300 400] /Resources << >> >>"_qpdf
   );
+  page2.replaceKey("/Rotate", QPDFObjectHandle::newInteger(rotate));
   QPDFPageDocumentHelper(pdf).addPage(page1, false);
   QPDFPageDocumentHelper(pdf).addPage(page2, false);
 
@@ -34,7 +36,7 @@ static void writeJumps(const std::filesystem::path& path) {
           "[ null " + start + "/Dest [" + ref + " /XYZ 50 120 null] >> " + start
               + "/A << /S /GoTo /D [" + ref + " /XYZ 50 120 null] >> >> "
               + start + "/Dest (chapter) >> " + start + "/Dest [" + ref
-              + " /Fit] >> ]"
+              + " /Fit] >> " + start + "/Dest /chapter >> ]"
       )
   );
   pdf.getRoot().replaceKey(
@@ -43,6 +45,13 @@ static void writeJumps(const std::filesystem::path& path) {
           &pdf,
           "<< /Dests << /Names [(chapter) << /D [" + ref
               + " /XYZ 50 120 null] >>] >> >>"
+      )
+  );
+  pdf.getRoot().replaceKey(
+      "/Dests",
+      QPDFObjectHandle::parse(
+          &pdf,
+          "<< /chapter [" + ref + " /XYZ 50 120 null] >>"
       )
   );
 
@@ -63,7 +72,13 @@ static bool checkJump(
       QPDFPageDocumentHelper(in).getAllPages();
 
   QPDFObjectHandle links = sheets.at(0).getObjectHandle().getKey("/Annots");
-  QPDFObjectHandle dest = links.getArrayItem(index).getKey("/Dest");
+  QPDFObjectHandle link = links.getArrayItem(index);
+  if (link.hasKey("/A")) {
+    std::println(stderr, "Action is not removed for: {}", name);
+    return false;
+  }
+
+  QPDFObjectHandle dest = link.getKey("/Dest");
   if (!dest.isArray()) {
     std::println(stderr, "No destination for: {}", name);
     return false;
@@ -83,7 +98,7 @@ int main() {
   const std::filesystem::path input = dir / "isomorf_jumps_in.pdf";
   const std::filesystem::path output = dir / "isomorf_jumps_out.pdf";
   std::filesystem::remove(output);
-  writeJumps(input);
+  writeJumps(input, 0);
 
   const isomorf::Size sheetSize {500.0, 600.0};
   const isomorf::Placement plain;
@@ -95,6 +110,12 @@ int main() {
   bool res2 = checkJump("action", output, 1, "[ /XYZ 170 400 null ]");
   bool res3 = checkJump("named", output, 2, "[ /XYZ 170 400 null ]");
   bool res4 = checkJump("fit", output, 3, "[ /Fit ]");
+  bool res5 = checkJump("old name", output, 4, "[ /XYZ 170 400 null ]");
 
-  return !(res1 && res2 && res3 && res4);
+  writeJumps(input, 90);
+  isomorf::impose(input, output, sheetSize, {plain, turned});
+
+  bool res6 = checkJump("rotated page", output, 0, "[ /XYZ 350 380 null ]");
+
+  return !(res1 && res2 && res3 && res4 && res5 && res6);
 }

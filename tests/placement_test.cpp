@@ -54,6 +54,13 @@ int main() {
       90.0,
       0.5
   );
+  const isomorf::Matrix W = isomorf::placementMatrix(
+      {100.0, 150.0},
+      sheetSize,
+      {72.0, -36.0},
+      0.0,
+      1.0
+  );
 
   const bool res1 = compareMatrices(
       "portrait page, no transformation",
@@ -71,5 +78,11 @@ int main() {
       {0.0, -0.5, 0.5, 0.0, 247.0, 300.0}
   );
 
-  return !(res1 && res2 && res3);
+  const bool res4 = compareMatrices(
+      "offset in both directions",
+      W,
+      {1.0, 0.0, 0.0, 1.0, 222.0, 64.0}
+  );
+
+  return !(res1 && res2 && res3 && res4);
 }

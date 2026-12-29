@@ -1,6 +1,7 @@
 #include <cstddef>
 #include <cstdio>
 #include <filesystem>
+#include <limits>
 #include <print>
 #include <stdexcept>
 
@@ -19,8 +20,16 @@ int main() {
   const isomorf::Placement turned {{0.0, 0.0}, 90.0, 1.0};
   const isomorf::Placement noScale {{0.0, 0.0}, 0.0, 0.0};
 
+  const double infinity = std::numeric_limits<double>::infinity();
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  const isomorf::Placement nanX {{nan, 0.0}, 0.0, 1.0};
+  const isomorf::Placement nanY {{0.0, nan}, 0.0, 1.0};
+  const isomorf::Placement infiniteTurn {{0.0, 0.0}, infinity, 1.0};
+  const isomorf::Placement infiniteScale {{0.0, 0.0}, 0.0, infinity};
+
   const isomorf::Color blue {0.0, 0.25, 0.75};
   const isomorf::Color tooBig {255.0, 0.0, 0.0};
+  const isomorf::Color nanColor {nan, 0.0, 0.0};
 
   isomorf::Imposer imposer = isomorf::Imposer(input, sheetSize);
 
@@ -49,12 +58,31 @@ int main() {
     isomorf::Imposer(input, {0.0, 600.0});
   });
 
-  bool res8 = !std::filesystem::exists(output);
+  bool res8 = throws<std::invalid_argument>("infinite width", [&] {
+    isomorf::Imposer(input, {infinity, 600.0});
+  });
+  bool res9 = throws<std::invalid_argument>("offset x not a number", [&] {
+    imposer.setPlacement(0, nanX);
+  });
+  bool res10 = throws<std::invalid_argument>("offset y not a number", [&] {
+    imposer.setPlacement(0, nanY);
+  });
+  bool res11 = throws<std::invalid_argument>("infinite rotation", [&] {
+    imposer.setPlacement(0, infiniteTurn);
+  });
+  bool res12 = throws<std::invalid_argument>("infinite scale", [&] {
+    imposer.setPlacement(0, infiniteScale);
+  });
+  bool res13 = throws<std::invalid_argument>("color not a number", [&] {
+    imposer.setBackground(0, nanColor);
+  });
+
+  bool res14 = !std::filesystem::exists(output);
   imposer.setPlacement(1, turned);
   imposer.setBackground(1, blue);
   imposer.write(output);
 
-  bool res9 = checkPage(
+  bool res15 = checkPage(
       "untouched page",
       output,
       0,
@@ -62,7 +90,7 @@ int main() {
       "q\n1.00000 1.00000 1.00000 rg\n0 0 500.00000 600.00000 re\nf\nQ\nq\n1 0 0 1 100 100 cm\n/Page0 Do\nQ"
   );
 
-  bool res10 = checkPage(
+  bool res16 = checkPage(
       "changed page",
       output,
       1,
@@ -71,7 +99,8 @@ int main() {
   );
 
   return !(
-      (res1 && res2 && res3 && res4 && res5 && res6 && res7) && res8
-      && (res9 && res10)
+      (res1 && res2 && res3 && res4 && res5 && res6 && res7)
+      && (res8 && res9 && res10 && res11 && res12 && res13) && res14
+      && (res15 && res16)
   );
 }
