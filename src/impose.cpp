@@ -80,6 +80,7 @@ void impose(
   copyLayers(in, out);
   const std::string outputName = output.string();
   QPDFWriter writer = QPDFWriter(out, outputName.c_str());
+  writer.setMinimumPDFVersion(in.getVersionAsPDFVersion());
   writer.write();
 }
 } // namespace isomorf

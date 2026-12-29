@@ -40,6 +40,7 @@ static void writeLayers(const std::filesystem::path& path) {
 
   const std::string name = path.string();
   QPDFWriter writer = QPDFWriter(pdf, name.c_str());
+  writer.setMinimumPDFVersion("1.7");
   writer.write();
 }
 
@@ -85,6 +86,7 @@ int main() {
 
   bool res1 = compareStrings("all layers", all, "[ " + layer + " ]");
   bool res2 = compareStrings("hidden layers", hidden, "[ " + layer + " ]");
+  bool res3 = compareStrings("PDF version", out.getPDFVersion(), "1.7");
 
-  return !(res1 && res2);
+  return !(res1 && res2 && res3);
 }
