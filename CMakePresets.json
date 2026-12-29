@@ -6,6 +6,7 @@
       "displayName": "isomorf's dev cmake preset",
       "description": "preset to be used for isomorf development",
       "binaryDir": "${sourceDir}/build",
+      "installDir": "${sourceDir}/build/install",
       "cacheVariables": {
         "CMAKE_CXX_STANDARD": "23",
         "CMAKE_BUILD_TYPE": "Debug",
