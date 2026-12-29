@@ -10,12 +10,15 @@
 
 #include "isomorf/isomorf.h"
 
-namespace isomorf {
 static bool isClose(const double& x, const double& y) {
   return (std::abs(x - y) <= 1e-9);
 }
 
-static bool comparePageCenter(const std::string& name, Point p, Point q) {
+static bool comparePageCenter(
+    const std::string& name,
+    isomorf::Point p,
+    isomorf::Point q
+) {
   const bool result = (isClose(p.x, q.x)) && (isClose(p.y, q.y));
   if (!result) {
     std::println(stderr, "Page centers do not match for: {}", name);
@@ -24,7 +27,6 @@ static bool comparePageCenter(const std::string& name, Point p, Point q) {
   }
   return result;
 }
-} // namespace isomorf
 
 int main() {
   QPDF pdf;
@@ -49,17 +51,17 @@ int main() {
       "<< /Type /Page /MediaBox [0 0 200 300] /CropBox [500 500 600 600] >>"_qpdf
   );
 
-  const bool res1 = isomorf::comparePageCenter(
+  const bool res1 = comparePageCenter(
       "rotated page",
       isomorf::getPageCenter(page1),
       {150.0, 100.0}
   );
-  const bool res2 = isomorf::comparePageCenter(
+  const bool res2 = comparePageCenter(
       "plain page",
       isomorf::getPageCenter(page2),
       {100.0, 150.0}
   );
-  const bool res3 = isomorf::comparePageCenter(
+  const bool res3 = comparePageCenter(
       "page not starting at (0, 0)",
       isomorf::getPageCenter(page3),
       {200.0, 200.0}
@@ -73,17 +75,17 @@ int main() {
     res4 = true;
   }
 
-  const bool res5 = isomorf::comparePageCenter(
+  const bool res5 = comparePageCenter(
       "CropBox inside MediaBox",
       isomorf::getPageCenter(page5),
       {60.0, 150.0}
   );
-  const bool res6 = isomorf::comparePageCenter(
+  const bool res6 = comparePageCenter(
       "CropBox larger than MediaBox",
       isomorf::getPageCenter(page6),
       {150.0, 150.0}
   );
-  const bool res7 = isomorf::comparePageCenter(
+  const bool res7 = comparePageCenter(
       "CropBox outside MediaBox",
       isomorf::getPageCenter(page7),
       {100.0, 150.0}

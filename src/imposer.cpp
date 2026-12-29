@@ -36,6 +36,6 @@ void Imposer::setBackground(std::size_t index, const Color& background) {
 }
 
 void Imposer::write(const std::filesystem::path& output) const {
-  isomorf::impose(m_input, output, m_sheetSize, m_placements, m_backgrounds);
+  impose(m_input, output, m_sheetSize, m_placements, m_backgrounds);
 }
 } // namespace isomorf
