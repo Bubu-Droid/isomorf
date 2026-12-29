@@ -8,4 +8,6 @@
 
 namespace isomorf {
 Point getPageCenter(QPDFPageObjectHelper page);
-}
+
+QPDFMatrix getAnnotMatrix(QPDFPageObjectHelper page, const Matrix& m);
+} // namespace isomorf

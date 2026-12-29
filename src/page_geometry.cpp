@@ -25,4 +25,10 @@ Point getPageCenter(QPDFPageObjectHelper page) {
 
   return pageCenterActual;
 }
+
+QPDFMatrix getAnnotMatrix(QPDFPageObjectHelper page, const Matrix& m) {
+  QPDFMatrix annotMatrix(m.a, m.b, m.c, m.d, m.e, m.f);
+  annotMatrix.concat(QPDFMatrix(page.getMatrixForTransformations()));
+  return annotMatrix;
+}
 } // namespace isomorf

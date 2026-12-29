@@ -6,6 +6,7 @@
 #include <string>
 
 #include "isomorf/isomorf.h"
+#include "page_geometry.h"
 
 namespace isomorf {
 void stampPage(
@@ -54,8 +55,6 @@ void stampPage(
   sheet = out.makeIndirectObject(sheet);
   QPDFPageDocumentHelper(out).addPage(sheet, false);
 
-  QPDFMatrix annotMatrix(m.a, m.b, m.c, m.d, m.e, m.f);
-  annotMatrix.concat(QPDFMatrix(page.getMatrixForTransformations()));
-  QPDFPageObjectHelper(sheet).copyAnnotations(page, annotMatrix);
+  QPDFPageObjectHelper(sheet).copyAnnotations(page, getAnnotMatrix(page, m));
 }
 } // namespace isomorf
