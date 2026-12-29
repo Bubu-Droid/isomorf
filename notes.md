@@ -221,6 +221,9 @@ heading to the destination using a GoTo action.
 | \[page /Fit\]                 | display the page with its content magnified to fit the page                                    |
 | etc.                          | etc.                                                                                           |
 
+it can also be defined indirectly by using a name object or string,
+which is then referred to as named destinations.
+
 ## implementation
 
 ### the final transformation matrix
