@@ -27,6 +27,8 @@ target_sources(isomorf
     src/checks.h
     src/links.cpp
     src/links.h
+    src/layers.cpp
+    src/layers.h
     src/placement.cpp
     src/placement.h
     src/page_geometry.cpp
