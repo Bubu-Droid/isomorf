@@ -18,24 +18,7 @@ function(add_isomorf_test op)
       ${PROJECT_SOURCE_DIR}/src
   )
 
-  if(
-    (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC") OR
-    (CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-  )
-    target_compile_options(${op} PRIVATE /W4)
-  elseif(
-    (CMAKE_CXX_COMPILER_ID STREQUAL "GNU") OR
-    (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  )
-    target_compile_options(${op}
-      PRIVATE
-        -Wall
-        -Wextra
-        -Wpedantic
-        -Wshadow
-        -Wconversion
-    )
-  endif()
+  isomorf_set_warnings(${op})
 
   add_test(
     NAME ${op}

@@ -19,6 +19,7 @@ option(ISOMORF_BUILD_CLI
 )
 
 include(GNUInstallDirs)
+include(cmake/warnings.cmake)
 
 find_package(qpdf REQUIRED)
 

@@ -29,24 +29,7 @@ target_sources(isomorf
 target_compile_features(isomorf PUBLIC cxx_std_23)
 target_link_libraries(isomorf PRIVATE qpdf::libqpdf)
 
-if(
-  (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC") OR
-  (CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-)
-  target_compile_options(isomorf PRIVATE /W4)
-elseif(
-  (CMAKE_CXX_COMPILER_ID STREQUAL "GNU") OR
-  (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-)
-  target_compile_options(isomorf
-    PRIVATE
-      -Wall
-      -Wextra
-      -Wpedantic
-      -Wshadow
-      -Wconversion
-  )
-endif()
+isomorf_set_warnings(isomorf)
 
 install(
   TARGETS isomorf

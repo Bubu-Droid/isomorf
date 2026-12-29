@@ -9,3 +9,5 @@ target_link_libraries(stamp_all
   PRIVATE
     isomorf
 )
+
+isomorf_set_warnings(stamp_all)

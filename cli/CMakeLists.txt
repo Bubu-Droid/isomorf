@@ -13,24 +13,7 @@ target_link_libraries(isomorf_cli
     isomorf
 )
 
-if(
-  (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC") OR
-  (CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-)
-  target_compile_options(isomorf_cli PRIVATE /W4)
-elseif(
-  (CMAKE_CXX_COMPILER_ID STREQUAL "GNU") OR
-  (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-)
-  target_compile_options(isomorf_cli
-    PRIVATE
-      -Wall
-      -Wextra
-      -Wpedantic
-      -Wshadow
-      -Wconversion
-  )
-endif()
+isomorf_set_warnings(isomorf_cli)
 
 install(
   TARGETS isomorf_cli
