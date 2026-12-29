@@ -28,7 +28,7 @@ static void writeJumps(const std::filesystem::path& path) {
       "/Annots",
       QPDFObjectHandle::parse(
           &pdf,
-          "[ " + start + "/Dest [" + ref + " /XYZ 50 120 null] >> " + start
+          "[ null " + start + "/Dest [" + ref + " /XYZ 50 120 null] >> " + start
               + "/A << /S /GoTo /D [" + ref + " /XYZ 50 120 null] >> >> "
               + start + "/Dest (chapter) >> " + start + "/Dest [" + ref
               + " /Fit] >> ]"

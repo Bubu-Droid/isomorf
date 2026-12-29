@@ -57,6 +57,24 @@ static QPDFObjectHandle moveDestination(
   return newDest;
 }
 
+static std::vector<QPDFObjectHandle>
+getAnnotations(QPDFPageObjectHelper page) {
+  std::vector<QPDFObjectHandle> annotations;
+  QPDFObjectHandle list = page.getObjectHandle().getKey("/Annots");
+  if (!list.isArray()) {
+    return annotations;
+  }
+
+  // QPDF skips broken entries when it copies the list, so skip them here too
+  for (int i = 0; i < list.getArrayNItems(); i++) {
+    QPDFObjectHandle annotation = list.getArrayItem(i);
+    if (annotation.isDictionary()) {
+      annotations.push_back(annotation);
+    }
+  }
+  return annotations;
+}
+
 void fixPageJumps(QPDF& in, QPDF& out, const std::vector<Matrix>& matrices) {
   const std::vector<QPDFPageObjectHelper> pages =
       QPDFPageDocumentHelper(in).getAllPages();
@@ -69,17 +87,15 @@ void fixPageJumps(QPDF& in, QPDF& out, const std::vector<Matrix>& matrices) {
   }
 
   for (std::size_t i = 0; i < pages.size(); i++) {
-    QPDFObjectHandle oldLinks = pages[i].getObjectHandle().getKey("/Annots");
-    QPDFObjectHandle newLinks = sheets[i].getObjectHandle().getKey("/Annots");
-    if (!oldLinks.isArray() || !newLinks.isArray()
-        || oldLinks.getArrayNItems() != newLinks.getArrayNItems()) {
+    const std::vector<QPDFObjectHandle> oldLinks = getAnnotations(pages[i]);
+    const std::vector<QPDFObjectHandle> newLinks = getAnnotations(sheets[i]);
+    if (oldLinks.size() != newLinks.size()) {
       continue;
     }
 
-    for (int j = 0; j < oldLinks.getArrayNItems(); j++) {
-      QPDFObjectHandle oldLink = oldLinks.getArrayItem(j);
-      if (!oldLink.isDictionary()
-          || !oldLink.getKey("/Subtype").isNameAndEquals("/Link")) {
+    for (std::size_t j = 0; j < oldLinks.size(); j++) {
+      QPDFObjectHandle oldLink = oldLinks[j];
+      if (!oldLink.getKey("/Subtype").isNameAndEquals("/Link")) {
         continue;
       }
 
@@ -94,7 +110,7 @@ void fixPageJumps(QPDF& in, QPDF& out, const std::vector<Matrix>& matrices) {
       }
 
       const std::size_t k = pageIndex.at(target);
-      QPDFObjectHandle newLink = newLinks.getArrayItem(j);
+      QPDFObjectHandle newLink = newLinks[j];
       newLink.removeKey("/A");
       newLink.replaceKey(
           "/Dest",
