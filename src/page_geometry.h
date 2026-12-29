@@ -7,6 +7,8 @@
 #include "placement.h"
 
 namespace isomorf {
+QPDFObjectHandle::Rectangle getPageBox(QPDFPageObjectHelper page);
+
 Point getPageCenter(QPDFPageObjectHelper page);
 
 QPDFMatrix getAnnotMatrix(QPDFPageObjectHelper page, const Matrix& m);

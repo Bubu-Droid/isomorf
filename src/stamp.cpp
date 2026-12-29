@@ -19,7 +19,7 @@ void stampPage(
   QPDFObjectHandle pageForm = page.getFormXObjectForPage();
   pageForm.getDict().replaceKey(
       "/BBox",
-      QPDFObjectHandle::newArray(page.getCropBox().getArrayAsRectangle())
+      QPDFObjectHandle::newArray(getPageBox(page))
   );
 
   const QPDFObjectHandle stampForm = out.copyForeignObject(pageForm);

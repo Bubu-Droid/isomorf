@@ -35,6 +35,15 @@ int main() {
   );
   const QPDFObjectHandle page4 =
       pdf.makeIndirectObject("<< /Type /Page>>"_qpdf);
+  const QPDFObjectHandle page5 = pdf.makeIndirectObject(
+      "<< /Type /Page /MediaBox [0 0 200 300] /CropBox [20 50 100 250] >>"_qpdf
+  );
+  const QPDFObjectHandle page6 = pdf.makeIndirectObject(
+      "<< /Type /Page /MediaBox [0 0 200 300] /CropBox [100 0 600 800] >>"_qpdf
+  );
+  const QPDFObjectHandle page7 = pdf.makeIndirectObject(
+      "<< /Type /Page /MediaBox [0 0 200 300] /CropBox [500 500 600 600] >>"_qpdf
+  );
 
   const bool res1 = isomorf::comparePageCenter(
       "rotated page",
@@ -60,5 +69,21 @@ int main() {
     res4 = true;
   }
 
-  return !(res1 && res2 && res3 && res4);
+  const bool res5 = isomorf::comparePageCenter(
+      "CropBox inside MediaBox",
+      isomorf::getPageCenter(page5),
+      {60.0, 150.0}
+  );
+  const bool res6 = isomorf::comparePageCenter(
+      "CropBox larger than MediaBox",
+      isomorf::getPageCenter(page6),
+      {150.0, 150.0}
+  );
+  const bool res7 = isomorf::comparePageCenter(
+      "CropBox outside MediaBox",
+      isomorf::getPageCenter(page7),
+      {100.0, 150.0}
+  );
+
+  return !(res1 && res2 && res3 && res4 && res5 && res6 && res7);
 }

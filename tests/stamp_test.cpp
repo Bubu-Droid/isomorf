@@ -12,7 +12,7 @@ int main() {
   QPDF in;
   in.emptyPDF();
   QPDFObjectHandle page = in.makeIndirectObject(
-      "<< /Type /Page /MediaBox [0 0 300 400] /TrimBox [20 20 100 380] /Resources << >> >>"_qpdf
+      "<< /Type /Page /MediaBox [0 0 300 400] /CropBox [50 0 600 800] /TrimBox [20 20 100 380] /Resources << >> >>"_qpdf
   );
   page.replaceKey("/Contents", in.newStream("0 0 10 10 re f"));
 
@@ -43,7 +43,7 @@ int main() {
       std::string(sheet.getKey("/Contents").getStreamData()->view());
 
   bool res1 = compareStrings("sheet MediaBox", sheetBox, "[ 0 0 500 600 ]");
-  bool res2 = compareStrings("form BBox", formBox, "[ 0 0 300 400 ]");
+  bool res2 = compareStrings("form BBox", formBox, "[ 50 0 300 400 ]");
   bool res3 = compareStrings(
       "sheet content",
       sheetContent,
