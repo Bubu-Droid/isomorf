@@ -22,7 +22,7 @@ int main() {
   const isomorf::Color blue {0.0, 0.25, 0.75};
   const isomorf::Color tooBig {255.0, 0.0, 0.0};
 
-  isomorf::Imposer imposer(input, sheetSize);
+  isomorf::Imposer imposer = isomorf::Imposer(input, sheetSize);
 
   std::size_t pageCount = imposer.getPageCount();
   bool res1 = pageCount == 2;

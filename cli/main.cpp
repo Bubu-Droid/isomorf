@@ -28,7 +28,8 @@ options:
   --help              show this message)";
 
 int main(int argc, char* argv[]) {
-  const std::vector<std::string> args(argv + 1, argv + argc);
+  const std::vector<std::string> args =
+      std::vector<std::string>(argv + 1, argv + argc);
   if (std::ranges::contains(args, "--help")) {
     std::println("{}", usage);
     return 0;
@@ -43,7 +44,8 @@ int main(int argc, char* argv[]) {
   }
 
   try {
-    isomorf::Imposer imposer(arguments.input, arguments.sheetSize);
+    isomorf::Imposer imposer =
+        isomorf::Imposer(arguments.input, arguments.sheetSize);
 
     const std::size_t pageCount = imposer.getPageCount();
     if (arguments.page > pageCount) {
