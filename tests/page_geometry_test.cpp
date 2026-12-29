@@ -1,10 +1,14 @@
 #include "page_geometry.h"
 
 #include <cmath>
+#include <cstdio>
 #include <print>
 #include <qpdf/QPDF.hh>
+#include <qpdf/QPDFObjectHandle.hh>
 #include <stdexcept>
 #include <string>
+
+#include "isomorf/isomorf.h"
 
 namespace isomorf {
 static bool isClose(const double& x, const double& y) {
@@ -14,9 +18,9 @@ static bool isClose(const double& x, const double& y) {
 static bool comparePageCenter(const std::string& name, Point p, Point q) {
   const bool result = (isClose(p.x, q.x)) && (isClose(p.y, q.y));
   if (!result) {
-    std::println("Page centers do not match for: {}", name);
-    std::println("Actual: [{}, {}]", p.x, p.y);
-    std::println("Expected: [{}, {}]", q.x, q.y);
+    std::println(stderr, "Page centers do not match for: {}", name);
+    std::println(stderr, "Actual: [{}, {}]", p.x, p.y);
+    std::println(stderr, "Expected: [{}, {}]", q.x, q.y);
   }
   return result;
 }
@@ -64,7 +68,7 @@ int main() {
   bool res4 = false;
   try {
     isomorf::getPageCenter(page4);
-    std::println("Expected an exception for: page with no box");
+    std::println(stderr, "Expected an exception for: page with no box");
   } catch (const std::runtime_error&) {
     res4 = true;
   }

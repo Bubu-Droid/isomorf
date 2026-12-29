@@ -1,5 +1,6 @@
 #include "impose.h"
 
+#include <cstdio>
 #include <filesystem>
 #include <print>
 #include <stdexcept>
@@ -25,7 +26,7 @@ static bool isRejected(
   }
 
   if (!res) {
-    std::println("Expected an exception for: {}", name);
+    std::println(stderr, "Expected an exception for: {}", name);
   }
   return res;
 }

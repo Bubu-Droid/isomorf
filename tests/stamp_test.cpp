@@ -1,5 +1,6 @@
 #include "stamp.h"
 
+#include <cstdio>
 #include <print>
 #include <qpdf/QPDFObjectHandle.hh>
 #include <qpdf/QPDFPageDocumentHelper.hh>
@@ -29,7 +30,7 @@ int main() {
   const std::vector<QPDFPageObjectHelper> sheets =
       QPDFPageDocumentHelper(out).getAllPages();
   if (sheets.size() != 1) {
-    std::println("Number of pages is not equal to 1");
+    std::println(stderr, "Number of pages is not equal to 1");
     return 1;
   }
 

@@ -1,8 +1,11 @@
 #include "placement.h"
 
 #include <cmath>
+#include <cstdio>
 #include <print>
 #include <string>
+
+#include "isomorf/isomorf.h"
 
 namespace isomorf {
 static bool isClose(const double& x, const double& y) {
@@ -18,8 +21,9 @@ static bool compareMatrices(
       && (isClose(X.c, Y.c)) && (isClose(X.d, Y.d)) && (isClose(X.e, Y.e))
       && (isClose(X.f, Y.f));
   if (!result) {
-    std::println("Matrices do not match for: {}", name);
+    std::println(stderr, "Matrices do not match for: {}", name);
     std::println(
+        stderr,
         "Actual: [{}, {}, {}, {}, {}, {}]",
         X.a,
         X.b,
@@ -29,6 +33,7 @@ static bool compareMatrices(
         X.f
     );
     std::println(
+        stderr,
         "Expected: [{}, {}, {}, {}, {}, {}]",
         Y.a,
         Y.b,

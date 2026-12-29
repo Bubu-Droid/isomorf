@@ -4,6 +4,7 @@
 #include <qpdf/QPDFObjectHandle.hh>
 #include <qpdf/QPDFPageObjectHelper.hh>
 
+#include "isomorf/isomorf.h"
 #include "placement.h"
 
 namespace isomorf {

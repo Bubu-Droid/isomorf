@@ -1,12 +1,14 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdio>
 #include <filesystem>
 #include <functional>
 #include <print>
 #include <qpdf/QPDF.hh>
 #include <qpdf/QPDFObjectHandle.hh>
 #include <qpdf/QPDFPageDocumentHelper.hh>
+#include <qpdf/QPDFPageObjectHelper.hh>
 #include <qpdf/QPDFWriter.hh>
 #include <string>
 #include <vector>
@@ -18,9 +20,9 @@ inline bool compareStrings(
 ) {
   bool result = true;
   if (actual != expected) {
-    std::println("Strings do not match for: {}", name);
-    std::println("Actual: {}", actual);
-    std::println("Expected: {}", expected);
+    std::println(stderr, "Strings do not match for: {}", name);
+    std::println(stderr, "Actual: {}", actual);
+    std::println(stderr, "Expected: {}", expected);
     result = false;
   }
   return result;
@@ -36,7 +38,7 @@ bool throws(const std::string& name, const std::function<void()>& action) {
   }
 
   if (!res) {
-    std::println("Expected an exception for: {}", name);
+    std::println(stderr, "Expected an exception for: {}", name);
   }
 
   return res;
@@ -71,7 +73,7 @@ inline bool checkPage(
       QPDFPageDocumentHelper(in).getAllPages();
 
   if (pages.size() != 2) {
-    std::println("Number of pages is not equal to 2 for: {}", name);
+    std::println(stderr, "Number of pages is not equal to 2 for: {}", name);
     return false;
   }
 

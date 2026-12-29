@@ -1,14 +1,17 @@
+#include <cstdio>
 #include <filesystem>
 #include <print>
 #include <qpdf/QPDF.hh>
 #include <qpdf/QPDFObjectHandle.hh>
 #include <qpdf/QPDFPageDocumentHelper.hh>
+#include <qpdf/QPDFPageObjectHelper.hh>
 #include <qpdf/QPDFWriter.hh>
 #include <string>
 #include <vector>
 
 #include "helpers.h"
 #include "impose.h"
+#include "isomorf/isomorf.h"
 
 static void writeJumps(const std::filesystem::path& path) {
   QPDF pdf;
@@ -62,7 +65,7 @@ static bool checkJump(
   QPDFObjectHandle links = sheets.at(0).getObjectHandle().getKey("/Annots");
   QPDFObjectHandle dest = links.getArrayItem(index).getKey("/Dest");
   if (!dest.isArray()) {
-    std::println("No destination for: {}", name);
+    std::println(stderr, "No destination for: {}", name);
     return false;
   }
 

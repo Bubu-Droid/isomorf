@@ -1,14 +1,17 @@
+#include <cstdio>
 #include <filesystem>
 #include <print>
 #include <qpdf/QPDF.hh>
 #include <qpdf/QPDFObjectHandle.hh>
 #include <qpdf/QPDFPageDocumentHelper.hh>
+#include <qpdf/QPDFPageObjectHelper.hh>
 #include <qpdf/QPDFWriter.hh>
 #include <string>
 #include <vector>
 
 #include "helpers.h"
 #include "impose.h"
+#include "isomorf/isomorf.h"
 
 static void writeLayers(const std::filesystem::path& path) {
   QPDF pdf;
@@ -61,13 +64,13 @@ int main() {
   const std::vector<QPDFPageObjectHelper> sheets =
       QPDFPageDocumentHelper(out).getAllPages();
   if (sheets.size() != 1) {
-    std::println("Number of pages is not equal to 1");
+    std::println(stderr, "Number of pages is not equal to 1");
     return 1;
   }
 
   QPDFObjectHandle layers = out.getRoot().getKey("/OCProperties");
   if (!layers.isDictionary()) {
-    std::println("No layers in the output");
+    std::println(stderr, "No layers in the output");
     return 1;
   }
 

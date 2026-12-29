@@ -1,8 +1,8 @@
 #include <cstddef>
+#include <cstdio>
 #include <filesystem>
 #include <print>
 #include <stdexcept>
-#include <string>
 
 #include "helpers.h"
 #include "isomorf/isomorf.h"
@@ -27,7 +27,7 @@ int main() {
   std::size_t pageCount = imposer.getPageCount();
   bool res1 = pageCount == 2;
   if (!res1) {
-    std::println("Page count is not equal to 2");
+    std::println(stderr, "Page count is not equal to 2");
   }
 
   bool res2 = throws<std::out_of_range>("placement of missing page", [&] {

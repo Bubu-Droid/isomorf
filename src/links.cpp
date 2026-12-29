@@ -3,11 +3,13 @@
 #include <cstddef>
 #include <map>
 #include <qpdf/QPDFMatrix.hh>
+#include <qpdf/QPDFObjGen.hh>
 #include <qpdf/QPDFObjectHandle.hh>
 #include <qpdf/QPDFOutlineDocumentHelper.hh>
 #include <qpdf/QPDFPageDocumentHelper.hh>
 #include <qpdf/QPDFPageObjectHelper.hh>
 
+#include "isomorf/isomorf.h"
 #include "page_geometry.h"
 
 namespace isomorf {

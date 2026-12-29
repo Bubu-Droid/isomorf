@@ -1,4 +1,5 @@
 #include <cstddef>
+#include <cstdio>
 #include <exception>
 #include <print>
 
@@ -6,7 +7,7 @@
 
 int main(int argc, char* argv[]) {
   if (argc != 3) {
-    std::println("usage: stamp_all in.pdf out.pdf");
+    std::println(stderr, "usage: stamp_all in.pdf out.pdf");
     return 2;
   }
 

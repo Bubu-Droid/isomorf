@@ -1,7 +1,9 @@
+#include <cstdio>
 #include <print>
 #include <qpdf/QPDF.hh>
 #include <qpdf/QPDFObjectHandle.hh>
 #include <qpdf/QPDFPageDocumentHelper.hh>
+#include <qpdf/QPDFPageObjectHelper.hh>
 #include <string>
 #include <vector>
 
@@ -34,13 +36,13 @@ static bool checkLink(
   const std::vector<QPDFPageObjectHelper> sheets =
       QPDFPageDocumentHelper(out).getAllPages();
   if (sheets.size() != 1) {
-    std::println("Number of pages is not equal to 1 for: {}", name);
+    std::println(stderr, "Number of pages is not equal to 1 for: {}", name);
     return false;
   }
 
   QPDFObjectHandle links = sheets.at(0).getObjectHandle().getKey("/Annots");
   if (!links.isArray() || links.getArrayNItems() != 1) {
-    std::println("Number of links is not equal to 1 for: {}", name);
+    std::println(stderr, "Number of links is not equal to 1 for: {}", name);
     return false;
   }
   QPDFObjectHandle link = links.getArrayItem(0);
