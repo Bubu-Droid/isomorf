@@ -166,6 +166,61 @@ them here. also, it is important to note that we must make a copy of
 since that would just create a reference to the original pdf which
 would cause problems when the original pdf is renamed, moved, or deleted.
 
+## links
+
+### annotations
+
+annotations are presented in a page object using annotation dictionaries.
+here are a few important keys for representing an annotation:
+
+| key      | type        | value                                                                                 |
+| -------- | ----------- | ------------------------------------------------------------------------------------- |
+| Type     | name        | the type of pdf object this dictionary describes; if present must use Annot           |
+| Subtype  | name        | the type of annotation this dictionary describes                                      |
+| Rect     | rectangle   | the annotation rectangle defining the location of the annotation                      |
+| Contents | text string | text to be displayed for the annotation                                               |
+| Border   | array       | an array specifying the characteristics of the annotation border; e.g., rounded, etc. |
+
+a link annotation represents a hyperlink to a destination in the document
+or an action that is to be performed.
+
+here are few more keys that are specific to link annotations:
+
+| key     | type                        | value                                                                         |
+| ------- | --------------------------- | ----------------------------------------------------------------------------- |
+| Subtype | name                        | the type of annotation this dictionary describes; for a link, it must be Link |
+| A       | dictionary                  | an action to be performed when link annotation is activated                   |
+| Dest    | an array, name, byte string | a destination to be displayed; not valid if A is already present              |
+| PA      | dictionary                  | a URI action associated with this annotation                                  |
+
+here are a few action types:
+
+| action type | description                             |
+| ----------- | --------------------------------------- |
+| GoTo        | go to a destination in the document     |
+| GoToR       | go to a destination in another document |
+| GoToE       | go to a destination in an embedded file |
+| URI         | resolve a URI                           |
+
+additional entries specific to GoTo actions:
+
+| key | type                        | value                                                                         |
+| --- | --------------------------- | ----------------------------------------------------------------------------- |
+| S   | name                        | the type of action this dictionary describes; must be GoTo for a go-to action |
+| D   | name, byte string, or array | the destination to jump to                                                    |
+
+### destinations
+
+we can use explicit syntax to describe how a page is to be shown. this can be
+paired up with link annotations to configure how a page is to be displayed after
+heading to the destination using a GoTo action.
+
+| syntax                        | meaning                                                                                        |
+| ----------------------------- | ---------------------------------------------------------------------------------------------- |
+| \[page /XYZ left top bottom\] | display the page with the coords (left, top) positioned at the upper-left corner of the window |
+| \[page /Fit\]                 | display the page with its content magnified to fit the page                                    |
+| etc.                          | etc.                                                                                           |
+
 ## implementation
 
 ### the final transformation matrix
