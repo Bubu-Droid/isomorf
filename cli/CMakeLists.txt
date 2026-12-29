@@ -31,3 +31,7 @@ elseif(
       -Wconversion
   )
 endif()
+
+install(
+  TARGETS isomorf_cli
+)

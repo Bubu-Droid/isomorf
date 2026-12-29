@@ -46,3 +46,9 @@ elseif(
       -Wconversion
   )
 endif()
+
+install(
+  TARGETS isomorf
+  EXPORT isomorfTargets
+  FILE_SET HEADERS
+)
