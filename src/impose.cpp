@@ -7,6 +7,7 @@
 #include <qpdf/QPDFPageObjectHelper.hh>
 #include <qpdf/QPDFWriter.hh>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 #include "checks.h"
@@ -77,7 +78,8 @@ void impose(
 
   fixPageJumps(in, out, matrices);
   copyLayers(in, out);
-  QPDFWriter writer(out, output.string().c_str());
+  const std::string outputName = output.string();
+  QPDFWriter writer = QPDFWriter(out, outputName.c_str());
   writer.write();
 }
 } // namespace isomorf

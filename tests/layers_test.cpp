@@ -38,7 +38,8 @@ static void writeLayers(const std::filesystem::path& path) {
       )
   );
 
-  QPDFWriter writer(pdf, path.string().c_str());
+  const std::string name = path.string();
+  QPDFWriter writer = QPDFWriter(pdf, name.c_str());
   writer.write();
 }
 

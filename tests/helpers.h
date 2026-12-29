@@ -52,7 +52,8 @@ inline void writeSource(const std::filesystem::path& path) {
     page.replaceKey("/Contents", pdf.newStream("0 0 10 10 re f"));
     QPDFPageDocumentHelper(pdf).addPage(page, false);
   }
-  QPDFWriter writer(pdf, path.string().c_str());
+  const std::string name = path.string();
+  QPDFWriter writer = QPDFWriter(pdf, name.c_str());
   writer.write();
 }
 
