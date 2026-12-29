@@ -1,29 +1,11 @@
 #include <cstddef>
 #include <filesystem>
-#include <functional>
 #include <print>
 #include <stdexcept>
 #include <string>
 
 #include "helpers.h"
 #include "isomorf/isomorf.h"
-
-template<typename Exception>
-static bool
-throws(const std::string& name, const std::function<void()>& action) {
-  bool res = false;
-  try {
-    action();
-  } catch (const Exception&) {
-    res = true;
-  }
-
-  if (!res) {
-    std::println("Expected an exception for: {}", name);
-  }
-
-  return res;
-}
 
 int main() {
   const std::filesystem::path dir = std::filesystem::temp_directory_path();

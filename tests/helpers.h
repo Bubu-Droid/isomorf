@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <filesystem>
+#include <functional>
 #include <print>
 #include <qpdf/QPDF.hh>
 #include <qpdf/QPDFObjectHandle.hh>
@@ -23,6 +24,22 @@ inline bool compareStrings(
     result = false;
   }
   return result;
+}
+
+template<typename Exception>
+bool throws(const std::string& name, const std::function<void()>& action) {
+  bool res = false;
+  try {
+    action();
+  } catch (const Exception&) {
+    res = true;
+  }
+
+  if (!res) {
+    std::println("Expected an exception for: {}", name);
+  }
+
+  return res;
 }
 
 inline void writeSource(const std::filesystem::path& path) {
